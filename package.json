@@ -1,0 +1,12 @@
+{
+  "name": "wizardry-remote-tests",
+  "version": "2.1.11",
+  "private": true,
+  "scripts": {
+    "test:ui": "node tests/remote-layout.cjs && node tests/page-navigation.cjs && node tests/wifi-buttons-ui.cjs && node tests/air-mouse-ui.cjs && node tests/keyboard-ui.cjs && node tests/voice-ui.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2",
+    "ws": "8.19.0"
+  }
+}

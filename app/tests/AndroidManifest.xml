@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation android:name="app.wizardryremote.VoiceInstrumentation" android:targetPackage="app.wizardryremote" />
+    <instrumentation android:name="app.wizardryremote.ReconnectInstrumentation" android:targetPackage="app.wizardryremote" />
+    <instrumentation android:name="app.wizardryremote.ButtonInstrumentation" android:targetPackage="app.wizardryremote" />
+</manifest>

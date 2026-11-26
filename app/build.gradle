@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+android {
+    namespace = 'app.wizardryremote'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'app.wizardryremote'
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 25
+        versionName = '2.1.11'
+        testInstrumentationRunner 'app.wizardryremote.VoiceInstrumentation'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+
+    sourceSets {
+        androidTest {
+            manifest.srcFile 'tests/AndroidManifest.xml'
+            java.srcDirs = ['tests/java']
+            assets.srcDirs = ['tests/assets']
+        }
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets', 'voice-assets']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.alphacephei:vosk-android:0.3.75@aar'
+    implementation 'net.java.dev.jna:jna:5.18.1@aar'
+}
+
+tasks.named('preBuild').configure {
+    doFirst {
+        if (!file('voice-assets/model-en-us/am/final.mdl').isFile()
+                || !file('voice-assets/model-en-us/uuid').isFile()) {
+            throw new GradleException('Offline voice model missing. Run tools/prepare-voice-model.ps1 first.')
+        }
+    }
+}

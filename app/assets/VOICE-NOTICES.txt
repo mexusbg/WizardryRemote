@@ -1,0 +1,20 @@
+Offline voice components
+
+Vosk API 0.3.75, copyright Alpha Cephei Inc. and contributors.
+https://github.com/alphacep/vosk-api
+Apache License 2.0.
+
+Vosk model vosk-model-small-en-us-0.15, distributed by Alpha Cephei.
+https://alphacephei.com/vosk/models
+The publisher lists this model under Apache License 2.0.
+Downloaded archive SHA-256:
+30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498
+
+JNA 5.18.1, copyright its respective contributors.
+https://github.com/java-native-access/jna
+Distributed using its Apache License 2.0 option.
+
+License text is bundled as licenses/Apache-2.0.txt.
+No speech model, microphone audio or recognition request is sent to Google or
+another online recognizer in Offline voice commands mode. Phone dictation is a
+separate mode using the installed Android recognition provider.

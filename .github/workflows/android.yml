@@ -1,0 +1,51 @@
+name: Android build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Prepare Android SDK and speech model
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          python3 tools/prepare_voice_model.py
+      - name: Run host unit tests
+        run: |
+          mkdir -p build/host-tests
+          javac -d build/host-tests app/src/app/wizardryremote/{RemoteButtons,ReconnectWindow,VoiceCommand,ShakeGesture}.java tests/{RemoteButtons,ReconnectWindow,VoiceCommand,ShakeGesture}Test.java
+          for test in RemoteButtons ReconnectWindow VoiceCommand ShakeGesture; do
+            java -cp build/host-tests app.wizardryremote."${test}Test"
+          done
+      - name: Build and lint
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Verify and collect APK
+        run: |
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+          mkdir -p build/ci-apk
+          cp "$apk" build/ci-apk/WizardryRemote-debug.apk
+          cd build/ci-apk
+          sha256sum WizardryRemote-debug.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: WizardryRemote-debug
+          path: build/ci-apk/
+          if-no-files-found: error

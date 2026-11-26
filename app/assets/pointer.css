@@ -1,0 +1,122 @@
+:root {
+  --pointer-bg: #121712;
+  --pointer-surface: #1a2119;
+  --pointer-line: #4c5a43;
+  --pointer-muted: #bcc8b3;
+  --pointer-accent: #d0dfa8;
+  --pointer-pad-bottom: calc(167px + (min(100vw, 480px) - 62px) * 9 / 16);
+  --page-arrow-top: clamp(0px, max(calc(50svh - 32px), calc(var(--pointer-pad-bottom) + 8px)), calc(100svh - 68px));
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+#pointer-panel:not([hidden]) {
+  display: flex; flex-direction: column; width: min(100%, 480px); height: calc(100% - 16px);
+  padding: 14px; border-color: #394333;
+  background: radial-gradient(ellipse at 50% 0, #29332666, transparent 55%), var(--pointer-bg);
+  scroll-padding: 64px 0 12px;
+}
+#pointer-panel svg { flex-shrink: 0; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#pointer-panel button { font-family: inherit; transition: background 140ms ease, border-color 140ms ease; }
+#pointer-panel button:active { filter: brightness(1.18); }
+#pointer-panel .pointer-heading {
+  position: sticky; top: 0; z-index: 2;
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; min-height: 48px; gap: 8px;
+  background: var(--pointer-bg); border-radius: 9px;
+}
+#pointer-panel .pointer-heading h1 { font-size: min(1.125rem, 8vw); line-height: 1.22; font-weight: 650; text-align: center; letter-spacing: -.025em; overflow-wrap: anywhere; }
+#pointer-panel .icon-button { display: grid; place-items: center; width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-color: #35402f; background: #1c241b; border-radius: 9px; }
+#pointer-panel .pointer-connection { height: 18px; min-height: 18px; margin: 4px 0 14px; text-align: center; font-size: 0.75rem; line-height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--pointer-muted); }
+#pointer-panel .pointer-connection::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: #d0dfa8; }
+#pointer-panel .mode-switch { display: flex; gap: 4px; height: 48px; min-height: 48px; min-inline-size: 0; margin: 0 0 12px; padding: 2px; border: 0; border-radius: 9px; background: #20271e; }
+#pointer-panel .mode-switch label { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 7px; height: 44px; min-height: 44px; min-width: 0; margin: 0; padding: 0 4px; font-size: 0.8125rem; font-weight: 550; border: 1px solid transparent; border-radius: 7px; color: var(--pointer-muted); cursor: pointer; }
+#pointer-panel .mode-switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+#pointer-panel .mode-switch svg { width: 18px; height: 18px; }
+#pointer-panel .mode-switch label:has(input:checked) { background: #394631; border-color: #687c52; color: #ecf3dd; box-shadow: inset 0 1px #eaf4d119; }
+#pointer-panel .mode-switch label:has(input:focus-visible) { outline: 2px solid var(--pointer-accent); outline-offset: 2px; }
+#pointer-panel .mode-switch label:has(input:disabled) { opacity: .45; }
+#pointer-panel .pointer-surface { display: grid; flex: 0 0 auto; grid-template-columns: minmax(0, 1fr) 24px; grid-template-rows: auto; gap: 8px; margin: 0; }
+#pointer-panel #touchpad, #pointer-panel #gyro-view {
+  position: relative; grid-column: 1; grid-row: 1; min-height: 0; height: auto; aspect-ratio: 16 / 9;
+  border: 1px solid var(--pointer-line); border-radius: 10px;
+  background: radial-gradient(circle, #a5b78b25 .6px, transparent .8px) 0 0 / 16px 16px, linear-gradient(145deg, #293324, #1a2219);
+  box-shadow: inset 0 2px 5px #0008, inset 0 -1px #a3b18a12;
+}
+#pointer-panel #touchpad { display: grid; align-content: center; justify-items: center; gap: 16px; padding: 12px; touch-action: none; color: var(--pointer-muted); }
+#pointer-panel #touchpad .pad-pointer { width: 44px; height: 44px; fill: #cfdda642; stroke: #d7e2c4; stroke-width: 1.4; }
+#pointer-panel #touchpad .pad-instruction { font-size: 0.75rem; line-height: 18px; font-weight: 550; text-align: center; }
+#pointer-panel #touchpad .pad-instruction span { color: var(--pointer-muted); }
+#pointer-panel #touchpad:active { filter: none; border-color: #c1d691; background-color: #36432d; box-shadow: inset 0 0 0 1px #b2ca8066, inset 0 2px 5px #0005; }
+#pointer-panel #touchpad:active .pad-pointer { fill: #d0dfa87a; }
+#pointer-panel .pad-corner { position: absolute; width: 12px; height: 12px; border-color: #8eaa6a; border-style: solid; opacity: .6; pointer-events: none; }
+#pointer-panel .pad-corner.top-left { left: 10px; top: 10px; border-width: 1px 0 0 1px; border-radius: 2px 0 0; }
+#pointer-panel .pad-corner.bottom-right { right: 10px; bottom: 10px; border-width: 0 1px 1px 0; border-radius: 0 0 2px; }
+#pointer-panel #scrollpad { display: grid; place-items: center; grid-column: 2; grid-row: 1; min-height: 0; padding: 0; background: linear-gradient(90deg, #20291d, #2c3825); border: 1px solid #596b49; border-radius: 8px; color: #ceddb5; touch-action: none; }
+#pointer-panel #scrollpad svg { width: 14px; height: 36px; stroke-width: 1.6; }
+#pointer-panel #gyro-view { display: grid; align-content: center; justify-items: center; gap: 6px; padding: 8px; background: radial-gradient(ellipse, #3c4c2e, #1b2319); }
+#pointer-panel #gyro-view .gyro-phone { width: 34px; height: 34px; color: #cddfaf; }
+#pointer-panel #gyro-view p { margin: 0; font-size: 0.75rem; line-height: 16px; color: var(--pointer-muted); }
+#pointer-panel #gyro-aim { min-height: 44px; height: 44px; padding: 0 16px; border-radius: 8px; }
+#pointer-panel #gyro-view.aiming { border-color: #c2d69a; }
+#pointer-panel #pointer-click { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, calc(min(100vw, 460px) - 112px)); min-height: 52px; height: 52px; margin: max(12px, calc(var(--page-arrow-top) - var(--pointer-pad-bottom))) auto 0; padding: 0; border-color: #b7cb8b; border-radius: 9px; background: linear-gradient(#dce8ba, #bcca98); color: #242d1c; font-size: 1rem; font-weight: 650; box-shadow: inset 0 1px #f6fbe9aa, 0 2px 4px #0005; }
+#pointer-panel #pointer-click svg { width: 18px; height: 18px; }
+#pointer-panel .keyboard-region { margin-top: 24px; border: 1px solid #3d4b35; border-radius: 10px; background: #1b231a; overflow: hidden; }
+#pointer-panel .keyboard-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px; border: 0; border-radius: 0; background: transparent; text-align: left; color: #d7e6ba; }
+#pointer-panel .keyboard-toggle > svg { width: 24px; height: 24px; }
+#pointer-panel .keyboard-toggle > span { display: grid; gap: 2px; min-width: 0; }
+#pointer-panel .keyboard-toggle strong { font-size: 0.875rem; line-height: 20px; font-weight: 600; color: #eef3e4; }
+#pointer-panel .keyboard-toggle small { font-size: 0.75rem; line-height: 18px; color: var(--pointer-muted); }
+#pointer-panel .keyboard-toggle .keyboard-chevron { margin-left: auto; width: 18px; height: 18px; transition: transform 140ms ease; }
+#pointer-panel.keyboard-open .keyboard-chevron { transform: rotate(90deg); }
+#pointer-panel #text-form { margin: 0; padding: 12px; border-top: 1px solid #3d4b35; }
+#pointer-panel #text-form label { margin: 0 0 8px; font-size: 0.8125rem; }
+#pointer-panel #tv-text { height: 48px; min-height: 48px; padding: 10px 12px; border-color: #657653; border-radius: 8px; background: #10170f; font: inherit; font-size: 1rem; line-height: 1.5; }
+#pointer-panel .panel-help { color: var(--pointer-muted); font-size: 0.75rem; line-height: 18px; }
+#pointer-panel .keyboard-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.25rem), 1fr)); gap: 8px; }
+#pointer-panel .keyboard-actions button { min-height: 44px; padding: 5px; font-size: 0.75rem; border-color: #4d5d42; background: #293523; }
+#pointer-panel #send-text { min-height: 48px; height: 48px; margin-top: 12px; }
+#pointer-panel .page-hint { margin-top: auto; margin-bottom: 2px; padding-top: 24px; font-size: 0.6875rem; letter-spacing: .025em; color: #b6c2a9; }
+.page-arrow { top: var(--page-arrow-top); width: var(--page-rail-width); }
+#page-deck[data-page="pointer"]:has(#pointer-panel[data-scrolled]) #page-arrows { visibility: hidden; }
+[data-large-text] #page-deck[data-page="pointer"] #page-arrows { visibility: hidden; }
+[data-large-text] #pointer-panel { scroll-padding-top: max(64px, 3.1rem); }
+[data-large-text] #pointer-panel .pointer-connection {
+  height: auto; line-height: 1.35; white-space: normal; overflow-wrap: anywhere;
+}
+[data-large-text] #pointer-panel .mode-switch { height: auto; }
+[data-large-text] #pointer-panel .mode-switch label { height: auto; padding-block: 4px; }
+[data-large-text] #pointer-panel .mode-switch span { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+[data-large-text] #pointer-panel .pad-instruction { line-height: 1.25; }
+[data-large-text] #pointer-panel :is(#touchpad, #gyro-view) { width: 100%; min-width: 0; min-height: min-content; }
+[data-large-text] #pointer-panel #touchpad { min-height: 4.5rem; }
+[data-large-text] #pointer-panel #gyro-view { aspect-ratio: auto; }
+[data-large-text] #pointer-panel #gyro-view p { line-height: 1.25; }
+[data-large-text] #pointer-panel #gyro-aim { height: auto; padding: 6px 10px; line-height: 1.2; }
+[data-large-text] #pointer-panel #pointer-click { width: min(100%, 348px); margin-top: 12px; }
+[data-large-text] #pointer-panel .keyboard-toggle :is(strong, small),
+[data-large-text] #pointer-panel .panel-help { line-height: 1.4; overflow-wrap: anywhere; }
+[data-large-text] #pointer-panel #tv-text { height: auto; }
+[data-large-text] #pointer-panel #send-text { height: auto; }
+.handset.air-mouse-on .wheel { box-shadow: 0 0 0 1px #b8ce8580, 0 0 14px #b8ce8526; }
+.handset.air-mouse-on .wheel-hint { color: #d0dfa8; }
+@media (max-width: 320px) {
+  #pointer-panel .pointer-heading h1 { font-size: min(1rem, 8vw); }
+  #pointer-panel .mode-switch label { font-size: 0.75rem; gap: 5px; }
+  #pointer-panel #touchpad { gap: 8px; }
+  #pointer-panel #touchpad .pad-pointer { width: 32px; height: 32px; }
+  #pointer-panel #touchpad .pad-instruction { font-size: 0.6875rem; }
+  #pointer-panel #gyro-view .gyro-phone { width: 26px; height: 26px; }
+  #pointer-panel #gyro-view p { font-size: 0.6875rem; }
+  [data-large-text] #pointer-panel .mode-switch svg { display: none; }
+  [data-large-text] #pointer-panel .keyboard-toggle > svg { display: none; }
+}
+@media (max-height: 500px) {
+  #page-deck[data-page="pointer"] #page-arrows { visibility: hidden; }
+  #pointer-panel #pointer-click { margin-top: 10px; }
+  #pointer-panel .keyboard-region { margin-top: 12px; }
+  #pointer-panel .page-hint { padding-top: 12px; }
+}
+@media (max-width: 250px) {
+  #pointer-panel .mode-switch svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pointer-panel button, #pointer-panel .keyboard-chevron { transition: none; }
+}
