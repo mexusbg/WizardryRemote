@@ -60,10 +60,33 @@ final class TvStore {
         }
     }
 
-    void forgetSelected() {
-        televisions.remove(selected);
-        selected = televisions.keys().hasNext() ? televisions.keys().next() : "";
+    boolean forget(String ip) {
+        if (televisions.remove(ip) == null) return false;
+        if (selected.equals(ip)) {
+            var remaining = televisions.keys();
+            selected = remaining.hasNext() ? remaining.next() : "";
+        }
         persist();
+        return true;
+    }
+
+    boolean moveAddress(String oldIp, String newIp) {
+        JSONObject tv = televisions.optJSONObject(oldIp);
+        if (tv == null) return false;
+        if (newIp.equals(oldIp)) return true;
+        if (televisions.has(newIp)) return false;
+        try {
+            // Only reuse a key if the endpoint can still be checked against its saved certificate.
+            if (tv.optString("pin").isEmpty()) tv.put("key", "");
+            if (oldIp.equals(tv.optString("name"))) tv.put("name", newIp);
+            televisions.put(newIp, tv);
+            televisions.remove(oldIp);
+            if (selected.equals(oldIp)) selected = newIp;
+            persist();
+            return true;
+        } catch (JSONException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     JSONArray publicProfiles() {

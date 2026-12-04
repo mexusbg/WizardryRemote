@@ -14,6 +14,8 @@ The button layout is based on the 2020 LG Magic Remote **MR20GA** (part **AKB758
 
 Install the release APK on Android 11 or later. For IR, point the phone at the TV. For Wi-Fi, connect the phone and TV to the same local network, tap the gear on the remote, then pick **Search for TVs** or enter the TV's address manually. Tap **Connect** and accept the prompt on the TV. Choose the button transport under **Settings → Remote buttons → Control method**.
 
+If a TV changes IP address, open **Settings → Your TV → Manage paired TVs**, tap **Edit IP** next to its old address, and save the new one. Use **Connect** when you’re ready. **Forget** removes an individual saved pairing.
+
 The side arrows open **Mouse & keyboard** once the TV is connected. Drag on the touchpad to move, use the narrow strip to scroll, or select **Air mouse** to aim with the phone. You can also type into a TV text field from the phone keyboard. Pointer speed, wheel speed, shake effort, and the air-mouse idle timer are in **Settings → Pointer & wheel**. The app follows Android's font-size setting.
 
 The microphone supports phone dictation and offline English commands. Try “volume up,” “change channel to ninety-five,” or “turn screen off.” See the [voice command catalog](docs/COMMAND-CATALOG.md) and [Wi-Fi button mapping](docs/WIFI-BUTTON-AUDIT.md) for supported actions. Button and app availability varies with TV model, firmware, and region.

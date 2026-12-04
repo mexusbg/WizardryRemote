@@ -112,12 +112,6 @@ final class LgPointer {
         open();
     }
 
-    void forget() {
-        stop();
-        store.forgetSelected();
-        listener.update("idle", "TV pairing cleared.");
-    }
-
     void stop() {
         endReconnectWindow();
         closeTransport();

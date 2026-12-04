@@ -21,7 +21,13 @@
   const aim = get("gyro-aim");
   const connect = get("connect-button");
   const disconnect = get("disconnect-button");
-  const forget = get("forget-tv");
+  const pairingManager = get("manage-tvs");
+  const pairedTvs = get("paired-tvs");
+  const editDialog = get("edit-tv-dialog");
+  const editAddress = get("edit-tv-address");
+  const editError = get("edit-tv-error");
+  const editSave = get("edit-tv-save");
+  let editingIp;
   const speedInputs = { wheelSpeed: get("wheel-speed"), touchSpeed: get("touch-speed"), gyroSpeed: get("gyro-speed") };
   let state = { televisions: [], selected: "", state: "idle", aiming: false, hasGyro: false, wheelSpeed: 85, touchSpeed: 100, gyroSpeed: 100 };
   let touch;
@@ -129,6 +135,10 @@
   }
 
   function closePanel() {
+    if (editDialog.open) {
+      if (!editSave.disabled) closeTvEditor();
+      return true;
+    }
     if (get("voice-dialog").open) {
       bridge?.cancelVoice?.();
       dismissVoice();
@@ -159,14 +169,84 @@
     const tv = state.televisions.find((entry) => entry.ip === ip);
     name.value = tv?.name || "";
     address.value = tv?.ip || "";
-    forget.hidden = !tv;
     get("tv-profile-address").textContent = tv?.ip || "";
     get("manual-tv").open = !tv;
   }
 
+  function showAddressError(message) {
+    if (message) editAddress.setAttribute("aria-invalid", "true");
+    else editAddress.removeAttribute("aria-invalid");
+    editError.hidden = !message;
+    editError.textContent = message;
+  }
+
+  function openTvEditor(tv) {
+    editingIp = tv.ip;
+    get("edit-tv-name").textContent = tv.name;
+    editAddress.value = tv.ip;
+    showAddressError("");
+    editSave.disabled = false;
+    editDialog.showModal();
+    editAddress.select();
+  }
+
+  function closeTvEditor(ip = editingIp) {
+    editAddress.blur();
+    editDialog.close();
+    editingIp = undefined;
+    const edit = Array.from(pairedTvs.querySelectorAll(".edit-tv")).find(button => button.dataset.ip === ip);
+    (edit || (pairingManager.hidden ? televisions : pairingManager.querySelector("summary"))).focus();
+  }
+
+  function renderPairings() {
+    const hadFocus = pairedTvs.contains(document.activeElement);
+    pairingManager.hidden = state.televisions.length === 0;
+    pairedTvs.replaceChildren(...state.televisions.map((tv) => {
+      const row = document.createElement("li");
+      row.dataset.ip = tv.ip;
+      const profile = document.createElement("div");
+      profile.className = "pairing-profile";
+      const icon = document.createElement("span");
+      icon.className = "pairing-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const description = document.createElement("div");
+      const label = document.createElement("strong");
+      label.className = "pairing-name";
+      label.textContent = tv.name;
+      const ip = document.createElement("span");
+      ip.className = "panel-help profile-address";
+      ip.textContent = tv.ip;
+      description.append(label, ip);
+      profile.append(icon, description);
+      const actions = document.createElement("div");
+      actions.className = "pairing-actions";
+      for (const [action, caption, enabled, perform] of [
+        ["edit-tv", "Edit IP", bridge?.editTvAddress, () => openTvEditor(tv)],
+        ["forget-tv", "Forget", bridge?.forgetTv, () => bridge.forgetTv(tv.ip)],
+      ]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = action;
+        button.dataset.ip = tv.ip;
+        button.textContent = caption;
+        button.disabled = !enabled;
+        button.setAttribute("aria-label", `${caption} ${tv.name} (${tv.ip})`);
+        button.addEventListener("click", perform);
+        actions.append(button);
+      }
+      row.append(profile, actions);
+      return row;
+    }));
+    if (hadFocus) (pairedTvs.querySelector("button") || televisions).focus();
+  }
+
   function networkState(value) {
     const previousSelection = state.selected;
+    const previousProfiles = state.televisions;
     state = value;
+    if (previousProfiles.length !== state.televisions.length || previousProfiles.some((tv, index) =>
+      tv.ip !== state.televisions[index].ip || tv.name !== state.televisions[index].name)) renderPairings();
+    for (const row of pairedTvs.children) row.toggleAttribute("data-connected", ready() && row.dataset.ip === state.selected);
     const textScale = Math.min(2, Math.max(0.8, Number(state.textScale) || 1));
     document.documentElement.style.setProperty("--text-scale", textScale);
     document.documentElement.toggleAttribute("data-large-text", textScale >= 1.25);
@@ -208,7 +288,6 @@
     connect.textContent = busy ? "Connecting…" : "Connect";
     get("open-pointer").hidden = !ready();
     disconnect.hidden = !busy && !ready();
-    forget.hidden = !state.selected || televisions.value !== state.selected;
     for (const node of document.querySelectorAll("[data-connection-message]")) {
       node.textContent = state.message || "Install the APK to connect to a TV.";
       node.dataset.state = state.state;
@@ -276,7 +355,7 @@
   });
   get("page-deck").addEventListener("pointercancel", () => { swipe = undefined; });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closePanel();
+    if (event.key === "Escape" && closePanel()) event.preventDefault();
     if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     const direction = event.key === "ArrowLeft" ? -1 : 1;
@@ -293,8 +372,22 @@
     bridge?.connect(address.value.trim(), name.value.trim());
   });
   get("connect-tv").addEventListener("invalid", () => { get("manual-tv").open = true; }, true);
+  get("edit-tv-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!editingIp || editSave.disabled) return;
+    const ip = editAddress.value.trim();
+    if (ip === editingIp) { closeTvEditor(); return; }
+    showAddressError("");
+    editSave.disabled = true;
+    bridge.editTvAddress(editingIp, ip);
+  });
+  editAddress.addEventListener("input", () => showAddressError(""));
+  get("edit-tv-cancel").addEventListener("click", () => { if (!editSave.disabled) closeTvEditor(); });
+  editDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    if (!editSave.disabled) closeTvEditor();
+  });
   disconnect.addEventListener("click", () => bridge?.disconnect());
-  forget.addEventListener("click", () => bridge?.forgetTv());
   get("search-tvs").addEventListener("click", () => {
     if (bridge?.searchTvs) {
       get("search-tvs").disabled = true;
@@ -461,6 +554,17 @@
       else if (!active && !document.hidden && message !== "Offline voice stopped.") window.remoteUi.tell(message);
     },
     networkState, closePanel,
+    tvAddressResult(oldIp, newIp, error) {
+      if (editingIp !== oldIp || !editDialog.open) return;
+      editSave.disabled = false;
+      if (error) {
+        showAddressError(error);
+        editAddress.focus();
+      } else {
+        closeTvEditor(newIp);
+        window.remoteUi.tell("TV address updated.");
+      }
+    },
     discovery(searching, results, message) {
       get("search-tvs").disabled = searching;
       get("search-tvs").textContent = searching ? "Searching…" : "Search again";

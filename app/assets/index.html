@@ -124,6 +124,10 @@
         <button type="button" id="disconnect-button" hidden>Disconnect</button>
         <button type="button" id="search-tvs">Search for TVs</button>
       </div>
+      <details id="manage-tvs" class="settings-details" hidden>
+        <summary>Manage paired TVs</summary>
+        <ul id="paired-tvs" aria-label="Saved TV pairings"></ul>
+      </details>
       <p id="discovery-message" class="panel-help" role="status"></p>
       <div id="discovered-tvs" class="discovered-tvs"></div>
       <details id="manual-tv" class="settings-details">
@@ -134,7 +138,6 @@
           <label for="tv-address">TV IP address</label>
           <input id="tv-address" name="tv-address" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.25" required>
           <p class="panel-help">Use the same network as the TV and accept its pairing prompt.</p>
-          <button type="button" id="forget-tv" class="quiet-action" hidden>Forget TV</button>
         </form>
       </details>
     </section>
@@ -260,6 +263,19 @@
   </section>
   </div>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  <dialog id="edit-tv-dialog" aria-labelledby="edit-tv-title" aria-describedby="edit-tv-name">
+    <h2 id="edit-tv-title">Edit TV address</h2>
+    <p id="edit-tv-name" class="panel-help"></p>
+    <form id="edit-tv-form">
+      <label for="edit-tv-address">New IP address</label>
+      <input id="edit-tv-address" name="ip" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="edit-tv-error" required autofocus>
+      <p id="edit-tv-error" role="alert" hidden></p>
+      <div class="panel-actions">
+        <button type="button" id="edit-tv-cancel">Cancel</button>
+        <button type="submit" id="edit-tv-save" class="primary">Save address</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="voice-dialog" aria-labelledby="voice-heading">
     <h2 id="voice-heading">Offline voice</h2>
     <p id="voice-status" role="status" aria-live="polite">Preparing…</p>

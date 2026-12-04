@@ -543,12 +543,40 @@ public final class MainActivity extends Activity {
             });
         }
 
-        @JavascriptInterface public void forgetTv() {
+        @JavascriptInterface public void forgetTv(String ip) {
             main.post(() -> {
-                if (!foreground) return;
-                disconnect();
-                pointer.forget();
-                publishState();
+                if (!foreground || !televisions.forget(ip)) return;
+                if (requestedIp.equals(ip)) {
+                    requestedIp = "";
+                    requestedName = "";
+                    disconnect();
+                } else {
+                    publishState();
+                }
+            });
+        }
+
+        @JavascriptInterface public void editTvAddress(String oldIp, String newIp) {
+            main.post(() -> {
+                String error = "";
+                if (!foreground) {
+                    error = "Return to Settings to save the address.";
+                } else if (!LgPointer.isLocalIp(newIp)) {
+                    error = "Enter a private IPv4 address, such as 192.168.1.25.";
+                } else if (!newIp.equals(oldIp) && sessionWanted && newIp.equals(requestedIp)) {
+                    error = "Disconnect from that address before using it here.";
+                } else if (!televisions.moveAddress(oldIp, newIp)) {
+                    error = televisions.contains(oldIp) ? "That IP is already saved for another pairing."
+                            : "This pairing has already been removed or edited.";
+                } else if (!newIp.equals(oldIp) && requestedIp.equals(oldIp)) {
+                    requestedIp = "";
+                    requestedName = "";
+                    disconnect();
+                } else {
+                    publishState();
+                }
+                js("tvAddressResult", JSONObject.quote(oldIp) + "," + JSONObject.quote(newIp)
+                        + "," + JSONObject.quote(error));
             });
         }
 

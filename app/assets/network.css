@@ -18,15 +18,15 @@
 .page-hint { text-align: center; color: #aeb99a; font-size: 0.6875rem; margin: 18px 0 2px; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .panel-heading h1 { margin: 0; font-size: 1.5rem; font-weight: 650; letter-spacing: -.03em; }
-.app-page button {
+.app-page button, #edit-tv-dialog button {
   min-height: 40px; padding: 7px 11px;
   background: #34392d; color: #f0efe4;
   border: 1px solid #646d53; border-radius: 7px; font-weight: 550; font-size: 0.8125rem;
 }
 .app-page .panel-close { min-width: 62px; height: 40px; padding: 0 8px; font-size: 0.8125rem; }
-.app-page .primary { background: #cbdba0; border-color: #dbe9b5; color: #202715; }
-.app-page button:active { filter: brightness(1.2); }
-.app-page button:disabled { opacity: .45; }
+.app-page .primary, #edit-tv-dialog .primary { background: #cbdba0; border-color: #dbe9b5; color: #202715; }
+.app-page button:active, #edit-tv-dialog button:active { filter: brightness(1.2); }
+.app-page button:disabled, #edit-tv-dialog button:disabled { opacity: .45; }
 .app-page label, .app-page legend { font-size: 0.8125rem; font-weight: 600; }
 .app-page label { display: block; margin-top: 10px; margin-bottom: 5px; }
 .app-page input:not([type="radio"]):not([type="range"]):not([type="checkbox"]), .app-page select, .app-page textarea {
@@ -80,9 +80,18 @@
 .shake-option { border: 1px solid #4e5740; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
 .app-page .shake-option label { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 30px; }
 .shake-option input { accent-color: #cbdba0; flex-shrink: 0; width: 20px; height: 20px; margin: 0; }
-#voice-dialog { width: min(340px, calc(100% - 40px)); box-sizing: border-box; background: #23291e; color: #f0efe4; border: 1px solid #66724d; border-radius: 10px; padding: 22px; }
-#voice-dialog::backdrop { background: #000b; }
-#voice-dialog h2 { font-size: 1.375rem; margin: 0 0 14px; }
+#voice-dialog, #edit-tv-dialog { width: min(340px, calc(100% - 40px)); box-sizing: border-box; background: #23291e; color: #f0efe4; border: 1px solid #66724d; border-radius: 10px; padding: 22px; }
+#voice-dialog::backdrop, #edit-tv-dialog::backdrop { background: #000b; }
+#voice-dialog h2, #edit-tv-dialog h2 { font-size: 1.375rem; margin: 0 0 14px; }
+#edit-tv-dialog { max-height: calc(100dvh - 24px); padding: clamp(12px, 5vw, 22px); overflow-wrap: anywhere; }
+#edit-tv-dialog h2 { margin-bottom: 4px; }
+#edit-tv-dialog label { display: block; margin: 14px 0 5px; font-size: .875rem; font-weight: 600; }
+#edit-tv-dialog input { width: 100%; min-height: 48px; padding: 8px 10px; background: #141811; color: inherit; border: 1px solid #60694e; border-radius: 6px; font: inherit; font-variant-numeric: tabular-nums; }
+#edit-tv-dialog input::selection { background: #cbdba0; color: #202715; }
+#edit-tv-dialog input[aria-invalid="true"] { border-color: #ffbca5; }
+#edit-tv-error { color: #ffbca5; margin: 7px 0 0; font-size: .8125rem; }
+#edit-tv-dialog .panel-actions { justify-content: flex-end; margin-bottom: 0; }
+#edit-tv-dialog button { min-height: 48px; }
 #voice-status { line-height: 1.5; }
 #voice-close { width: 100%; min-height: 44px; margin-top: 14px; background: #cbdba0; color: #202715; border: 0; border-radius: 7px; font-size: 0.9375rem; }
 
@@ -124,7 +133,17 @@
 #settings-panel .settings-details { border-top: 1px solid var(--settings-border); margin-top: 16px; }
 #settings-panel summary { cursor: pointer; min-height: 48px; padding: 14px 0; font-size: 0.8125rem; line-height: 1.54; color: #dce6cf; }
 #settings-panel summary:focus-visible, #settings-panel select:focus-visible { outline: 2px solid #d3e7a2; outline-offset: 3px; }
-#settings-panel .quiet-action { margin-top: 8px; padding-inline: 0; background: transparent; border-color: transparent; color: #d8bcb1; }
+#paired-tvs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#paired-tvs li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: #252d22; border: 1px solid #4f5b47; border-radius: 8px; }
+#paired-tvs li[data-connected] { border-color: #889f62; background: #2b3626; }
+#paired-tvs .pairing-profile { display: flex; flex: 1 1 9rem; align-items: center; gap: 9px; min-width: 0; }
+#paired-tvs .pairing-icon { position: relative; flex: 0 0 32px; width: 32px; height: 32px; color: #c4d6a2; background: #151d14; border-radius: 7px; }
+#paired-tvs .pairing-icon::before { content: ""; position: absolute; inset: 8px 7px 11px; border: 1.5px solid currentColor; border-radius: 2px; }
+#paired-tvs .pairing-icon::after { content: ""; position: absolute; bottom: 8px; left: 12px; width: 8px; border-bottom: 1.5px solid currentColor; }
+#paired-tvs .pairing-name { display: block; font-size: .875rem; overflow-wrap: anywhere; }
+#paired-tvs .profile-address { display: block; margin-bottom: 0; overflow-wrap: anywhere; }
+#paired-tvs .pairing-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#paired-tvs .forget-tv { color: #ffcab9; background: transparent; border-color: transparent; }
 #settings-panel .sensitivity-settings label { gap: 8px; }
 #settings-panel .sensitivity-settings output { flex-shrink: 0; white-space: nowrap; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 #settings-panel input[type="range"] { height: 48px; margin: 0; }
